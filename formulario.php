@@ -1,37 +1,35 @@
 <?php
-
-// conexao com banco
+// Configuração do banco
 $servername = "localhost";
 $username = "root";
 $password = "";
 $dbname = "exemplo_db";
 
-// criar conexao
+// Conexão
 $conn = new mysqli($servername, $username, $password, $dbname);
 
-// checar conexao
 if ($conn->connect_error) {
-  die("Erro na conexao: " . $conn->connect_error);
+  die("Erro na conexão: " . $conn->connect_error);
 }
 
-// receber dados do formulario
-$nome = $_POST["nome"] ?? "";
-$email = $_POST["email"] ?? "";
+// Receber dados
+$nome = $_POST['nome'] ?? '';
+$email = $_POST['email'] ?? '';
+$ativo = $_POST['ativo'] ?? 'ativo';
 
-// evitar sql injection
-$stmt = $conn->prepare("INSERT INTO usuarios (nome, email) VALUES (?, ?)");
-$stmt->bind_param("ss", $nome, $email);
+// Inserir no banco
+$stmt = $conn->prepare("INSERT INTO usuarios (nome, email, ativo) VALUES (?, ?, ?)");
+$stmt->bind_param("sss", $nome, $email, $ativo);
 
 if ($stmt->execute()) {
   echo "<div style='font-family:sans-serif; text-align:center; margin-top:50px;'>
-    <h2>Cadastro realizado com sucesso!</h2>
-    <a href='formulario.html'>Voltar</a>
-  </div>
-  ";
+            <h2>Usuário cadastrado com sucesso!</h2>
+            <p>Status do usuário: <strong style='color:" . ($ativo == 'ativo' ? 'green' : 'red') . "'>" . ucfirst($ativo) . "</strong></p>
+            <a href='formulario.html'>Voltar</a>
+          </div>";
 } else {
   echo "Erro: " . $stmt->error;
 }
-
 
 $stmt->close();
 $conn->close();

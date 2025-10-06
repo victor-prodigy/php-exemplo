@@ -28,15 +28,24 @@
                 required
               />
             </div>
+
             <div class="mb-3">
               <label for="email" class="form-label">Email</label>
               <input
-                type="text"
+                type="email"
                 class="form-control"
                 id="email"
                 name="email"
                 required
               />
+            </div>
+
+            <div class="mb-3">
+              <label for="ativo" class="form-label">Status do Usuário</label>
+              <select class="form-select" id="ativo" name="ativo" required>
+                <option value="ativo">Ativo</option>
+                <option value="inativo">Inativo</option>
+              </select>
             </div>
 
             <button type="submit" class="btn btn-primary">Cadastrar</button>
