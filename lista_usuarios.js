@@ -1,30 +1,40 @@
-document.addEventListener("DOMContentLoaded", function () {
-  const tabela = document.getElementById("tabelaUsuarios");
+document.addEventListener("DOMContentLoaded", carregarUsuarios);
 
+function carregarUsuarios() {
   fetch("lista_usuarios.php")
-    .then(response => response.json())
-    .then(usuarios => {
-      tabela.innerHTML = ""; // limpa conteúdo inicial
+    .then(res => res.json())
+    .then(dados => {
+      const tabela = document.getElementById("tabelaUsuarios");
+      tabela.innerHTML = "";
 
-      if (usuarios.length === 0) {
-        tabela.innerHTML = "<tr><td colspan='5' class='text-center text-muted'>Nenhum usuário encontrado.</td></tr>";
-        return;
-      }
-
-      usuarios.forEach(user => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${user.id}</td>
-          <td>${user.nome}</td>
-          <td>${user.email}</td>
-          <td><span class="badge ${user.ativo === 'ativo' ? 'bg-success' : 'bg-danger'}">${user.ativo}</span></td>
-          <td>${user.criado_em}</td>
+      dados.forEach(usuario => {
+        const linha = `
+          <tr>
+            <td>${usuario.id}</td>
+            <td>${usuario.nome}</td>
+            <td>${usuario.email}</td>
+            <td>${usuario.status}</td>
+            <td>
+              <button class="btn btn-danger btn-sm" onclick="deletarUsuario(${usuario.id})">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </td>
+          </tr>
         `;
-        tabela.appendChild(tr);
+        tabela.innerHTML += linha;
       });
     })
-    .catch(error => {
-      tabela.innerHTML = `<tr><td colspan='5' class='text-danger text-center'>Erro ao carregar usuários</td></tr>`;
-      console.error("Erro ao carregar:", error);
-    });
-});
+    .catch(err => console.error("Erro ao carregar usuários:", err));
+}
+
+function deletarUsuario(id) {
+  if (confirm("Tem certeza que deseja excluir este usuário?")) {
+    fetch(`delete_usuario.php?id=${id}`, { method: "GET" })
+      .then(res => res.text())
+      .then(msg => {
+        alert(msg);
+        carregarUsuarios(); // Atualiza a lista após deletar
+      })
+      .catch(err => console.error("Erro ao deletar:", err));
+  }
+}
